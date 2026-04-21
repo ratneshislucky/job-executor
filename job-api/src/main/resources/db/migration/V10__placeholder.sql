@@ -1,0 +1,1 @@
+-- V10: placeholder (partition seeding removed — jobs table is no longer partitioned)

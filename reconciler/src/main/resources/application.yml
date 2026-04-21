@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: reconciler
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/jobexecutor
+    username: ${DB_USERNAME:jobexecutor}
+    password: ${DB_PASSWORD:secret}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      retries: 3
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+server:
+  port: 8082
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+reconciler:
+  outbox-poll-ms: 2000
+  outbox-cleanup-cron: "0 30 * * * *"
+  dead-outbox-cleanup-cron: "0 0 2 * * *"
+  promoter-poll-ms: 1000
+  quota-reconcile-ms: 60000
+  partition-cron: "0 0 0 1 * *"
